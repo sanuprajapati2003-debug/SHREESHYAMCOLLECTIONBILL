@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shree Shyam Collection — Phase 1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          boxShadow: {
+            soft: '0 10px 30px rgba(0,0,0,0.10)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --app-bg: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+      --app-card: rgba(255,255,255,0.78);
+      --app-card-border: rgba(15, 23, 42, 0.08);
+      --app-text: #0f172a;
+      --app-subtext: #475569;
+      --app-accent: #7c3aed;
+      --app-accent-2: #db2777;
+      --app-nav: rgba(255,255,255,0.92);
+      --app-input: rgba(255,255,255,0.92);
+      --app-wallpaper: none;
+    }
+    html.dark {
+      --app-bg: linear-gradient(180deg, #020617 0%, #111827 100%);
+      --app-card: rgba(15, 23, 42, 0.72);
+      --app-card-border: rgba(148, 163, 184, 0.14);
+      --app-text: #f8fafc;
+      --app-subtext: #cbd5e1;
+      --app-accent: #a78bfa;
+      --app-accent-2: #f472b6;
+      --app-nav: rgba(15, 23, 42, 0.92);
+      --app-input: rgba(15, 23, 42, 0.82);
+    }
+    body {
+      background: var(--app-bg);
+      color: var(--app-text);
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .app-shell {
+      background-image: var(--app-wallpaper);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: var(--app-card);
+      border: 1px solid var(--app-card-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .soft-input {
+      background: var(--app-input);
+      border: 1px solid var(--app-card-border);
+      color: var(--app-text);
+    }
+    .soft-input::placeholder { color: color-mix(in srgb, var(--app-subtext) 75%, transparent); }
+    .soft-input:focus { outline: none; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.18); border-color: rgba(124, 58, 237, 0.45); }
+    .nav-active {
+      color: var(--app-accent);
+      transform: translateY(-1px);
+    }
+    .module-panel {
+      display: none;
+    }
+    .module-panel.active {
+      display: block;
+      animation: fadeIn 0.18s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-ring {
+      background: radial-gradient(circle at top left, rgba(217,70,239,0.22), transparent 42%),
+                  radial-gradient(circle at top right, rgba(59,130,246,0.18), transparent 38%),
+                  radial-gradient(circle at bottom left, rgba(236,72,153,0.18), transparent 40%);
+    }
+    .badge {
+      background: color-mix(in srgb, var(--app-accent) 14%, transparent);
+      color: var(--app-accent);
+    }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <div class="min-h-screen pb-24">
+      <header class="sticky top-0 z-30 glass-card border-b">
+        <div class="max-w-7xl mx-auto px-4 pt-3 pb-4">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <div class="h-10 w-10 rounded-2xl grid place-items-center text-white font-bold shadow-soft"
+                  style="background: linear-gradient(135deg, var(--app-accent), var(--app-accent-2));">SS</div>
+                <div class="min-w-0">
+                  <h1 class="text-lg sm:text-xl font-extrabold leading-tight truncate" id="brandTitle">Shree Shyam Collection</h1>
+                  <p class="text-xs sm:text-sm" style="color: var(--app-subtext);" id="brandSubtitle">Premium Retail Management</p>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="langBtn" class="px-3 py-2 rounded-2xl text-sm font-semibold glass-card shadow-soft active:scale-[0.99]">
+                हिंदी
+              </button>
+              <button id="themeBtn" class="px-3 py-2 rounded-2xl text-sm font-semibold glass-card shadow-soft active:scale-[0.99]">
+                Dark
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
+            <label class="md:col-span-2 flex items-center gap-2 rounded-2xl px-3 py-3 soft-input shadow-soft">
+              <span class="text-lg">⌕</span>
+              <input id="searchInput" type="search" class="w-full bg-transparent outline-none text-sm" placeholder="Search products, customers, bills, modules..." />
+            </label>
+
+            <label class="flex items-center gap-3 rounded-2xl px-3 py-3 soft-input shadow-soft">
+              <span class="text-sm font-semibold whitespace-nowrap" id="wallpaperLabel">Wallpaper</span>
+              <select id="wallpaperSelect" class="w-full bg-transparent outline-none text-sm">
+                <option value="none">Default</option>
+                <option value="floral">Floral</option>
+                <option value="royal">Royal</option>
+                <option value="plain">Plain</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </header>
+
+      <main class="max-w-7xl mx-auto px-4 py-4 space-y-4">
+        <section class="glass-card rounded-3xl shadow-soft p-4 hero-ring">
+          <div class="grid lg:grid-cols-3 gap-4 items-stretch">
+            <div class="lg:col-span-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="badge text-xs font-bold px-3 py-1 rounded-full" id="phaseBadge">PHASE 1</span>
+                <span class="text-xs font-medium" style="color: var(--app-subtext);" id="storageStatus">LocalStorage Database Ready</span>
+              </div>
+              <h2 class="mt-3 text-2xl sm:text-3xl font-black leading-tight" id="dashboardHeading">Mobile-first retail control center</h2>
+              <p class="mt-2 text-sm sm:text-base max-w-2xl" style="color: var(--app-subtext);" id="dashboardDesc">
+                Structure is ready for Collection, POS, Stock, and Khata. Phase 1 includes theme control, Hindi/English toggle, universal search, and persistent local data.
+              </p>
+
+              <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="glass-card rounded-2xl p-3 shadow-soft">
+                  <div class="text-xs" style="color: var(--app-subtext);" id="stat1Label">Products</div>
+                  <div class="text-xl font-extrabold mt-1" id="statProducts">0</div>
+                </div>
+                <div class="glass-card rounded-2xl p-3 shadow-soft">
+                  <div class="text-xs" style="color: var(--app-subtext);" id="stat2Label">Bills</div>
+                  <div class="text-xl font-extrabold mt-1" id="statBills">0</div>
+                </div>
+                <div class="glass-card rounded-2xl p-3 shadow-soft">
+                  <div class="text-xs" style="color: var(--app-subtext);" id="stat3Label">Customers</div>
+                  <div class="text-xl font-extrabold mt-1" id="statCustomers">0</div>
+                </div>
+                <div class="glass-card rounded-2xl p-3 shadow-soft">
+                  <div class="text-xs" style="color: var(--app-subtext);" id="stat4Label">Module</div>
+                  <div class="text-xl font-extrabold mt-1" id="activeModuleLabel">Dashboard</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-3xl shadow-soft p-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold" id="quickActionsTitle">Quick Actions</h3>
+                <span class="text-xs rounded-full px-2 py-1 badge" id="onlineBadge">Offline Ready</span>
+              </div>
+              <div class="mt-3 grid gap-2">
+                <button class="quick-action-btn rounded-2xl px-4 py-3 text-left text-sm font-semibold soft-input" data-action="addDummyProduct">
+                  + Add sample product
+                </button>
+                <button class="quick-action-btn rounded-2xl px-4 py-3 text-left text-sm font-semibold soft-input" data-action="addDummyCustomer">
+                  + Add sample customer
+                </button>
+                <button class="quick-action-btn rounded-2xl px-4 py-3 text-left text-sm font-semibold soft-input" data-action="resetSearch">
+                  Clear search
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="glass-card rounded-3xl shadow-soft p-4 module-panel active" id="dashboardModule">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="text-lg font-extrabold" data-i18n="dashboardTitle">Dashboard</h3>
+            <p class="text-xs sm:text-sm" style="color: var(--app-subtext);" id="dashboardModuleHint">Overview and navigation hub</p>
+          </div>
+
+          <div class="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <div class="rounded-2xl p-4 soft-input">
+              <div class="text-xs uppercase tracking-wide" style="color: var(--app-subtext);">Search Result Count</div>
+              <div class="text-2xl font-black mt-1" id="searchCount">0</div>
+            </div>
+            <div class="rounded-2xl p-4 soft-input">
+              <div class="text-xs uppercase tracking-wide" style="color: var(--app-subtext);">Storage Keys</div>
+              <div class="text-sm font-semibold mt-1" id="storageKeysPreview">app_settings, app_db</div>
+            </div>
+            <div class="rounded-2xl p-4 soft-input">
+              <div class="text-xs uppercase tracking-wide" style="color: var(--app-subtext);">Language</div>
+              <div class="text-2xl font-black mt-1" id="currentLanguageText">English</div>
+            </div>
+            <div class="rounded-2xl p-4 soft-input">
+              <div class="text-xs uppercase tracking-wide" style="color: var(--app-subtext);">Theme</div>
+              <div class="text-2xl font-black mt-1" id="currentThemeText">Light</div>
+            </div>
+          </div>
+
+          <div class="mt-4 rounded-2xl soft-input p-4">
+            <h4 class="font-bold" id="recentActivityTitle">Recent Activity</h4>
+            <div id="activityList" class="mt-3 space-y-2 text-sm"></div>
+          </div>
+        </section>
+
+        <section class="glass-card rounded-3xl shadow-soft p-4 module-panel" id="collectionModule">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="text-lg font-extrabold">Collection</h3>
+            <span class="badge text-xs font-bold px-3 py-1 rounded-full">Empty Module</span>
+          </div>
+          <p class="mt-3 text-sm" style="color: var(--app-subtext);">
+            Ready for product categories, catalogs, banners, and merchandising in Phase 2+.
+          </p>
+        </section>
+
+        <section class="glass-card rounded-3xl shadow-soft p-4 module-panel" id="posModule">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="text-lg font-extrabold">POS</h3>
+            <span class="badge text-xs font-bold px-3 py-1 rounded-full">Empty Module</span>
+          </div>
+          <p class="mt-3 text-sm" style="color: var(--app-subtext);">
+            Reserved for billing, barcode simulation, receipts, returns, and print workflow in Phase 3.
+          </p>
+        </section>
+
+        <section class="glass-card rounded-3xl shadow-soft p-4 module-panel" id="stockModule">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="text-lg font-extrabold">Stock</h3>
+            <span class="badge text-xs font-bold px-3 py-1 rounded-full">Empty Module</span>
+          </div>
+          <p class="mt-3 text-sm" style="color: var(--app-subtext);">
+            Reserved for inventory, suppliers, purchase entries, and stock movement in Phase 2.
+          </p>
+        </section>
+
+        <section class="glass-card rounded-3xl shadow-soft p-4 module-panel" id="khataModule">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="text-lg font-extrabold">Khata</h3>
+            <span class="badge text-xs font-bold px-3 py-1 rounded-full">Empty Module</span>
+          </div>
+          <p class="mt-3 text-sm" style="color: var(--app-subtext);">
+            Reserved for CRM, dues, payments, customer history, and loyalty in Phase 4.
+          </p>
+        </section>
+
+        <section class="glass-card rounded-3xl shadow-soft p-4">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="text-lg font-extrabold" id="searchResultsTitle">Universal Search Results</h3>
+            <span class="text-xs" style="color: var(--app-subtext);" id="searchResultsHint">Auto-updating</span>
+          </div>
+          <div id="searchResults" class="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3"></div>
+          <div id="emptySearchState" class="mt-4 text-sm" style="color: var(--app-subtext);">
+            No results yet. Search products, bills, customers, or modules.
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="fixed bottom-0 left-0 right-0 z-40 px-3 pb-3">
+      <div class="max-w-7xl mx-auto glass-card rounded-3xl shadow-soft border">
+        <div class="grid grid-cols-5 gap-1 p-2">
+          <button class="nav-btn flex flex-col items-center gap-1 py-2 rounded-2xl text-xs font-semibold nav-active" data-module="dashboard">
+            <span class="text-lg">⌂</span><span data-nav="dashboard">Home</span>
+          </button>
+          <button class="nav-btn flex flex-col items-center gap-1 py-2 rounded-2xl text-xs font-semibold" data-module="collection">
+            <span class="text-lg">◫</span><span data-nav="collection">Collection</span>
+          </button>
+          <button class="nav-btn flex flex-col items-center gap-1 py-2 rounded-2xl text-xs font-semibold" data-module="pos">
+            <span class="text-lg">⌁</span><span data-nav="pos">POS</span>
+          </button>
+          <button class="nav-btn flex flex-col items-center gap-1 py-2 rounded-2xl text-xs font-semibold" data-module="stock">
+            <span class="text-lg">▥</span><span data-nav="stock">Stock</span>
+          </button>
+          <button class="nav-btn flex flex-col items-center gap-1 py-2 rounded-2xl text-xs font-semibold" data-module="khata">
+            <span class="text-lg">₹</span><span data-nav="khata">Khata</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        settings: 'ssc_settings_v1',
+        db: 'ssc_db_v1',
+      };
+
+      const DEFAULT_SETTINGS = {
+        language: 'en',
+        theme: 'light',
+        wallpaper: 'none',
+      };
+
+      const DEFAULT_DB = {
+        products: [],
+        bills: [],
+        customers: [],
+        suppliers: [],
+        stockMovements: [],
+        khataEntries: [],
+        expenses: [],
+        activities: [
+          { id: 1, title: 'Phase 1 started', note: 'App shell and storage initialized', time: new Date().toLocaleString() },
+        ],
+      };
+
+      const I18N = {
+        en: {
+          dashboardTitle: 'Dashboard',
+          dashboard: 'Home',
+          collection: 'Collection',
+          pos: 'POS',
+          stock: 'Stock',
+          khata: 'Khata',
+          searchPlaceholder: 'Search products, customers, bills, modules...',
+          wallpaperLabel: 'Wallpaper',
+          storageReady: 'LocalStorage Database Ready',
+          heroHeading: 'Mobile-first retail control center',
+          heroDesc: 'Structure is ready for Collection, POS, Stock, and Khata. Phase 1 includes theme control, Hindi/English toggle, universal search, and persistent local data.',
+          quickActions: 'Quick Actions',
+          recentActivity: 'Recent Activity',
+          searchResults: 'Universal Search Results',
+          searchHint: 'Auto-updating',
+          searchEmpty: 'No results yet. Search products, bills, customers, or modules.',
+          emptyModule: 'Empty Module',
+          moduleHint: 'Overview and navigation hub',
+          products: 'Products',
+          bills: 'Bills',
+          customers: 'Customers',
+          module: 'Module',
+          offlineReady: 'Offline Ready',
+          addSampleProduct: '+ Add sample product',
+          addSampleCustomer: '+ Add sample customer',
+          clearSearch: 'Clear search',
+          languageEnglish: 'English',
+          languageHindi: 'Hindi',
+          themeLight: 'Light',
+          themeDark: 'Dark',
+          themeCustom: 'Custom Wallpaper',
+        },
+        hi: {
+          dashboardTitle: 'डैशबोर्ड',
+          dashboard: 'होम',
+          collection: 'कलेक्शन',
+          pos: 'POS',
+          stock: 'स्टॉक',
+          khata: 'खाता',
+          searchPlaceholder: 'प्रोडक्ट, कस्टमर, बिल, मॉड्यूल खोजें...',
+          wallpaperLabel: 'वॉलपेपर',
+          storageReady: 'LocalStorage डेटाबेस तैयार',
+          heroHeading: 'मोबाइल-फर्स्ट रिटेल कंट्रोल सेंटर',
+          heroDesc: 'Collection, POS, Stock और Khata के लिए संरचना तैयार है। Phase 1 में theme control, Hindi/English toggle, universal search और local storage शामिल हैं।',
+          quickActions: 'तेज़ कार्य',
+          recentActivity: 'हाल की गतिविधि',
+          searchResults: 'सार्वभौमिक खोज परिणाम',
+          searchHint: 'ऑटो-अपडेट',
+          searchEmpty: 'अभी कोई परिणाम नहीं। प्रोडक्ट, बिल, कस्टमर या मॉड्यूल खोजें।',
+          emptyModule: 'खाली मॉड्यूल',
+          moduleHint: 'ओवरव्यू और नेविगेशन हब',
+          products: 'प्रोडक्ट',
+          bills: 'बिल',
+          customers: 'कस्टमर',
+          module: 'मॉड्यूल',
+          offlineReady: 'ऑफलाइन तैयार',
+          addSampleProduct: '+ सैंपल प्रोडक्ट जोड़ें',
+          addSampleCustomer: '+ सैंपल कस्टमर जोड़ें',
+          clearSearch: 'सर्च साफ़ करें',
+          languageEnglish: 'English',
+          languageHindi: 'हिन्दी',
+          themeLight: 'लाइट',
+          themeDark: 'डार्क',
+          themeCustom: 'कस्टम वॉलपेपर',
+        }
+      };
+
+      const WALLPAPERS = {
+        none: 'none',
+        floral: 'radial-gradient(circle at top left, rgba(244,114,182,0.18), transparent 35%), radial-gradient(circle at top right, rgba(59,130,246,0.15), transparent 34%), linear-gradient(180deg, rgba(255,255,255,0.0), rgba(255,255,255,0.0))',
+        royal: 'radial-gradient(circle at top, rgba(168,85,247,0.18), transparent 30%), radial-gradient(circle at bottom right, rgba(244,63,94,0.16), transparent 30%), linear-gradient(180deg, rgba(255,255,255,0.0), rgba(255,255,255,0.0))',
+        plain: 'linear-gradient(180deg, rgba(148,163,184,0.10), rgba(148,163,184,0.04))',
+      };
+
+      const state = {
+        settings: loadJSON(STORAGE_KEYS.settings, DEFAULT_SETTINGS),
+        db: loadJSON(STORAGE_KEYS.db, DEFAULT_DB),
+        activeModule: 'dashboard',
+        searchQuery: '',
+      };
+
+      const els = {
+        html: document.documentElement,
+        body: document.body,
+        appShell: document.getElementById('appShell'),
+        langBtn: document.getElementById('langBtn'),
+        themeBtn: document.getElementById('themeBtn'),
+        wallpaperSelect: document.getElementById('wallpaperSelect'),
+        searchInput: document.getElementById('searchInput'),
+        searchResults: document.getElementById('searchResults'),
+        emptySearchState: document.getElementById('emptySearchState'),
+        searchCount: document.getElementById('searchCount'),
+        activeModuleLabel: document.getElementById('activeModuleLabel'),
+        currentLanguageText: document.getElementById('currentLanguageText'),
+        currentThemeText: document.getElementById('currentThemeText'),
+        activityList: document.getElementById('activityList'),
+        statProducts: document.getElementById('statProducts'),
+        statBills: document.getElementById('statBills'),
+        statCustomers: document.getElementById('statCustomers'),
+        dashboardModule: document.getElementById('dashboardModule'),
+        collectionModule: document.getElementById('collectionModule'),
+        posModule: document.getElementById('posModule'),
+        stockModule: document.getElementById('stockModule'),
+        khataModule: document.getElementById('khataModule'),
+        brandSubtitle: document.getElementById('brandSubtitle'),
+        phaseBadge: document.getElementById('phaseBadge'),
+        storageStatus: document.getElementById('storageStatus'),
+        dashboardHeading: document.getElementById('dashboardHeading'),
+        dashboardDesc: document.getElementById('dashboardDesc'),
+        quickActionsTitle: document.getElementById('quickActionsTitle'),
+        onlineBadge: document.getElementById('onlineBadge'),
+        searchResultsTitle: document.getElementById('searchResultsTitle'),
+        searchResultsHint: document.getElementById('searchResultsHint'),
+        dashboardModuleHint: document.getElementById('dashboardModuleHint'),
+        wallpaperLabel: document.getElementById('wallpaperLabel'),
+        storageKeysPreview: document.getElementById('storageKeysPreview'),
+      };
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return structuredCloneSafe(fallback);
+          const parsed = JSON.parse(raw);
+          return mergeDeep(structuredCloneSafe(fallback), parsed);
+        } catch (err) {
+          console.warn('Failed to load JSON for', key, err);
+          return structuredCloneSafe(fallback);
+        }
+      }
+
+      function saveJSON(key, value) {
+        localStorage.setItem(key, JSON.stringify(value));
+      }
+
+      function structuredCloneSafe(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function mergeDeep(base, incoming) {
+        if (Array.isArray(base) || Array.isArray(incoming)) {
+          return Array.isArray(incoming) ? incoming : base;
+        }
+        if (typeof base !== 'object' || base === null) return incoming ?? base;
+        const output = { ...base };
+        if (incoming && typeof incoming === 'object') {
+          Object.keys(incoming).forEach((key) => {
+            if (key in base) output[key] = mergeDeep(base[key], incoming[key]);
+            else output[key] = incoming[key];
+          });
+        }
+        return output;
+      }
+
+      function persist() {
+        saveJSON(STORAGE_KEYS.settings, state.settings);
+        saveJSON(STORAGE_KEYS.db, state.db);
+      }
+
+      function t(key) {
+        return I18N[state.settings.language]?.[key] || I18N.en[key] || key;
+      }
+
+      function setActiveModule(moduleName) {
+        state.activeModule = moduleName;
+        document.querySelectorAll('.module-panel').forEach((panel) => panel.classList.remove('active'));
+        const map = {
+          dashboard: els.dashboardModule,
+          collection: els.collectionModule,
+          pos: els.posModule,
+          stock: els.stockModule,
+          khata: els.khataModule,
+        };
+        const panel = map[moduleName] || els.dashboardModule;
+        panel.classList.add('active');
+
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          const active = btn.dataset.module === moduleName;
+          btn.classList.toggle('nav-active', active);
+        });
+
+        els.activeModuleLabel.textContent = moduleName.charAt(0).toUpperCase() + moduleName.slice(1);
+        renderAll();
+      }
+
+      function applyTheme() {
+        const root = document.documentElement;
+        const theme = state.settings.theme;
+        const wallpaper = state.settings.wallpaper || 'none';
+
+        root.classList.toggle('dark', theme === 'dark');
+        els.themeBtn.textContent = theme === 'dark' ? 'Light' : 'Dark';
+
+        const wallpaperValue = WALLPAPERS[wallpaper] || 'none';
+        root.style.setProperty('--app-wallpaper', wallpaperValue === 'none' ? 'none' : wallpaperValue);
+
+        const themeText = theme === 'dark' ? t('themeDark') : t('themeLight');
+        els.currentThemeText.textContent = wallpaper !== 'none' ? `${themeText} + ${t('themeCustom')}` : themeText;
+      }
+
+      function applyLanguage() {
+        const isHi = state.settings.language === 'hi';
+        document.documentElement.lang = isHi ? 'hi' : 'en';
+        els.langBtn.textContent = isHi ? 'English' : 'हिंदी';
+
+        document.querySelectorAll('[data-nav="dashboard"]').forEach((el) => el.textContent = t('dashboard'));
+        document.querySelectorAll('[data-nav="collection"]').forEach((el) => el.textContent = t('collection'));
+        document.querySelectorAll('[data-nav="pos"]').forEach((el) => el.textContent = t('pos'));
+        document.querySelectorAll('[data-nav="stock"]').forEach((el) => el.textContent = t('stock'));
+        document.querySelectorAll('[data-nav="khata"]').forEach((el) => el.textContent = t('khata'));
+
+        els.searchInput.placeholder = t('searchPlaceholder');
+        els.wallpaperLabel.textContent = t('wallpaperLabel');
+        els.storageStatus.textContent = t('storageReady');
+        els.dashboardHeading.textContent = t('heroHeading');
+        els.dashboardDesc.textContent = t('heroDesc');
+        els.quickActionsTitle.textContent = t('quickActions');
+        els.onlineBadge.textContent = t('offlineReady');
+        els.searchResultsTitle.textContent = t('searchResults');
+        els.searchResultsHint.textContent = t('searchHint');
+        els.dashboardModuleHint.textContent = t('moduleHint');
+        els.brandSubtitle.textContent = isHi ? 'प्रीमियम रिटेल मैनेजमेंट' : 'Premium Retail Management';
+        els.phaseBadge.textContent = 'PHASE 1';
+        els.currentLanguageText.textContent = isHi ? t('languageHindi') : t('languageEnglish');
+
+        const labels = [
+          [els.stat1Label, t('products')],
+          [els.stat2Label, t('bills')],
+          [els.stat3Label, t('customers')],
+          [els.stat4Label, t('module')],
+        ];
+        labels.forEach(([el, text]) => el.textContent = text);
+
+        renderActivity();
+        renderResults();
+      }
+
+      function renderStats() {
+        els.statProducts.textContent = state.db.products.length;
+        els.statBills.textContent = state.db.bills.length;
+        els.statCustomers.textContent = state.db.customers.length;
+        els.storageKeysPreview.textContent = `${STORAGE_KEYS.settings}, ${STORAGE_KEYS.db}`;
+      }
+
+      function formatSearchItem(item) {
+        return {
+          title: item.title,
+          subtitle: item.subtitle,
+          kind: item.kind,
+        };
+      }
+
+      function searchData(query) {
+        const q = query.trim().toLowerCase();
+        if (!q) return [];
+        const items = [];
+
+        state.db.products.forEach((product, index) => {
+          const hay = `${product.name || ''} ${product.category || ''} ${product.barcode || ''}`.toLowerCase();
+          if (hay.includes(q)) items.push(formatSearchItem({
+            title: product.name || `Product ${index + 1}`,
+            subtitle: product.category ? `Product • ${product.category}` : 'Product',
+            kind: 'Product',
+          }));
+        });
+
+        state.db.customers.forEach((customer, index) => {
+          const hay = `${customer.name || ''} ${customer.phone || ''}`.toLowerCase();
+          if (hay.includes(q)) items.push(formatSearchItem({
+            title: customer.name || `Customer ${index + 1}`,
+            subtitle: customer.phone ? `Customer • ${customer.phone}` : 'Customer',
+            kind: 'Customer',
+          }));
+        });
+
+        state.db.bills.forEach((bill, index) => {
+          const hay = `${bill.billNo || ''} ${bill.customerName || ''}`.toLowerCase();
+          if (hay.includes(q)) items.push(formatSearchItem({
+            title: bill.billNo || `Bill ${index + 1}`,
+            subtitle: bill.customerName ? `Bill • ${bill.customerName}` : 'Bill',
+            kind: 'Bill',
+          }));
+        });
+
+        const modules = [
+          { title: 'Dashboard', subtitle: 'Module', kind: 'Module' },
+          { title: 'Collection', subtitle: 'Module', kind: 'Module' },
+          { title: 'POS', subtitle: 'Module', kind: 'Module' },
+          { title: 'Stock', subtitle: 'Module', kind: 'Module' },
+          { title: 'Khata', subtitle: 'Module', kind: 'Module' },
+        ];
+        modules.forEach((m) => {
+          if (`${m.title} ${m.subtitle} ${m.kind}`.toLowerCase().includes(q)) items.push(m);
+        });
+
+        return items.slice(0, 12);
+      }
+
+      function renderResults() {
+        const results = searchData(state.searchQuery);
+        els.searchCount.textContent = results.length;
+        els.searchResults.innerHTML = '';
+        els.emptySearchState.style.display = results.length ? 'none' : 'block';
+
+        results.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-2xl soft-input p-4';
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="font-bold">${escapeHTML(item.title)}</div>
+                <div class="text-xs mt-1" style="color: var(--app-subtext);">${escapeHTML(item.subtitle)}</div>
+              </div>
+              <span class="text-[11px] px-2 py-1 rounded-full badge">${escapeHTML(item.kind)}</span>
+            </div>
+          `;
+          els.searchResults.appendChild(card);
+        });
+      }
+
+      function renderActivity() {
+        els.activityList.innerHTML = '';
+        const list = state.db.activities.slice().reverse().slice(0, 4);
+        if (!list.length) {
+          const empty = document.createElement('div');
+          empty.className = 'text-sm';
+          empty.style.color = 'var(--app-subtext)';
+          empty.textContent = 'No activity yet.';
+          els.activityList.appendChild(empty);
+          return;
+        }
+
+        list.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'rounded-2xl soft-input p-3';
+          row.innerHTML = `
+            <div class="font-semibold">${escapeHTML(item.title)}</div>
+            <div class="text-xs mt-1" style="color: var(--app-subtext);">${escapeHTML(item.note || '')}</div>
+            <div class="text-[11px] mt-2 opacity-80">${escapeHTML(item.time || '')}</div>
+          `;
+          els.activityList.appendChild(row);
+        });
+      }
+
+      function renderAll() {
+        applyTheme();
+        applyLanguage();
+        renderStats();
+        renderResults();
+        renderActivity();
+      }
+
+      function addActivity(title, note) {
+        state.db.activities.push({
+          id: Date.now(),
+          title,
+          note,
+          time: new Date().toLocaleString(),
+        });
+        persist();
+        renderActivity();
+      }
+
+      function addDummyProduct() {
+        const next = state.db.products.length + 1;
+        state.db.products.push({
+          id: Date.now(),
+          name: `Sample Product ${next}`,
+          category: 'Collection',
+          barcode: `SSC-${String(next).padStart(4, '0')}`,
+        });
+        addActivity('Sample product added', `Sample Product ${next}`);
+        renderAll();
+      }
+
+      function addDummyCustomer() {
+        const next = state.db.customers.length + 1;
+        state.db.customers.push({
+          id: Date.now(),
+          name: `Sample Customer ${next}`,
+          phone: '9999999999',
+        });
+        addActivity('Sample customer added', `Sample Customer ${next}`);
+        renderAll();
+      }
+
+      function resetSearch() {
+        state.searchQuery = '';
+        els.searchInput.value = '';
+        renderResults();
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&#39;');
+      }
+
+      els.langBtn.addEventListener('click', () => {
+        state.settings.language = state.settings.language === 'en' ? 'hi' : 'en';
+        persist();
+        renderAll();
+      });
+
+      els.themeBtn.addEventListener('click', () => {
+        state.settings.theme = state.settings.theme === 'light' ? 'dark' : 'light';
+        persist();
+        renderAll();
+      });
+
+      els.wallpaperSelect.addEventListener('change', (e) => {
+        state.settings.wallpaper = e.target.value;
+        persist();
+        applyTheme();
+        addActivity('Wallpaper changed', e.target.options[e.target.selectedIndex].text);
+      });
+
+      els.searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value || '';
+        renderResults();
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setActiveModule(btn.dataset.module));
+      });
+
+      document.querySelectorAll('.quick-action-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const action = btn.dataset.action;
+          if (action === 'addDummyProduct') addDummyProduct();
+          if (action === 'addDummyCustomer') addDummyCustomer();
+          if (action === 'resetSearch') resetSearch();
+        });
+      });
+
+      window.addEventListener('storage', (event) => {
+        if (event.key === STORAGE_KEYS.settings || event.key === STORAGE_KEYS.db) {
+          state.settings = loadJSON(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
+          state.db = loadJSON(STORAGE_KEYS.db, DEFAULT_DB);
+          renderAll();
+        }
+      });
+
+      // Initialize wallpaper select state from storage.
+      els.wallpaperSelect.value = state.settings.wallpaper || 'none';
+
+      // Ensure missing structures exist without removing anything.
+      state.db.products = Array.isArray(state.db.products) ? state.db.products : [];
+      state.db.bills = Array.isArray(state.db.bills) ? state.db.bills : [];
+      state.db.customers = Array.isArray(state.db.customers) ? state.db.customers : [];
+      state.db.suppliers = Array.isArray(state.db.suppliers) ? state.db.suppliers : [];
+      state.db.stockMovements = Array.isArray(state.db.stockMovements) ? state.db.stockMovements : [];
+      state.db.khataEntries = Array.isArray(state.db.khataEntries) ? state.db.khataEntries : [];
+      state.db.expenses = Array.isArray(state.db.expenses) ? state.db.expenses : [];
+      state.db.activities = Array.isArray(state.db.activities) ? state.db.activities : [];
+
+      persist();
+      renderAll();
+      setActiveModule('dashboard');
+    })();
+  </script>
+</body>
+</html>
