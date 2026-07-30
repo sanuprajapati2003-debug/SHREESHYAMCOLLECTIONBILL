@@ -93,6 +93,26 @@
     }
     .scrollbar-hide::-webkit-scrollbar { display: none; }
     .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    .profile-menu-panel {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .profile-menu-panel.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .premium-icon-btn {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--app-accent) 18%, var(--app-card)), color-mix(in srgb, var(--app-accent-2) 14%, var(--app-card)));
+      border: 1px solid color-mix(in srgb, var(--app-accent) 22%, transparent);
+    }
+    .toast-host { position: fixed; top: 88px; right: 16px; z-index: 80; display: grid; gap: 10px; max-width: min(380px, calc(100vw - 32px)); }
+    .toast-item { animation: toastIn 0.2s ease-out; }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+    .loading-overlay { opacity: 0; pointer-events: none; transition: opacity 0.18s ease; }
+    .loading-overlay.open { opacity: 1; pointer-events: auto; }
   </style>
 </head>
 <body>
@@ -111,30 +131,41 @@
                 </div>
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button id="langBtn" class="px-3 py-2 rounded-2xl text-sm font-semibold glass-card shadow-soft active:scale-[0.99]">
-                हिंदी
+            <div class="relative flex items-center gap-2 shrink-0">
+              <button id="profileMenuBtn" class="premium-icon-btn h-12 w-12 rounded-2xl grid place-items-center text-xl shadow-soft active:scale-[0.98]" aria-label="Open profile menu" aria-expanded="false">
+                ☰
               </button>
-              <button id="themeBtn" class="px-3 py-2 rounded-2xl text-sm font-semibold glass-card shadow-soft active:scale-[0.99]">
-                Dark
-              </button>
+              <div id="profileMenuPanel" class="profile-menu-panel absolute right-0 top-14 w-72 glass-card rounded-3xl shadow-soft p-3 border">
+                <div class="flex items-center gap-3 px-2 py-2">
+                  <div class="h-11 w-11 rounded-2xl grid place-items-center text-white font-bold" style="background: linear-gradient(135deg, var(--app-accent), var(--app-accent-2));">SS</div>
+                  <div>
+                    <div class="font-extrabold leading-tight">Profile Menu</div>
+                    <div class="text-xs" style="color: var(--app-subtext);">Controls & settings</div>
+                  </div>
+                </div>
+                <div class="mt-2 grid gap-2">
+                  <button id="themeBtn" class="px-3 py-3 rounded-2xl text-sm font-semibold soft-input text-left active:scale-[0.99]">Dark</button>
+                  <button id="langBtn" class="px-3 py-3 rounded-2xl text-sm font-semibold soft-input text-left active:scale-[0.99]">हिंदी</button>
+                  <label class="flex items-center gap-3 rounded-2xl px-3 py-3 soft-input">
+                    <span class="text-sm font-semibold whitespace-nowrap" id="wallpaperLabel">Wallpaper</span>
+                    <select id="wallpaperSelect" class="w-full bg-transparent outline-none text-sm">
+                      <option value="none">Default</option>
+                      <option value="floral">Floral</option>
+                      <option value="royal">Royal</option>
+                      <option value="plain">Plain</option>
+                    </select>
+                  </label>
+                  <button id="settingsMenuBtn" class="px-3 py-3 rounded-2xl text-sm font-semibold soft-input text-left">Settings</button>
+                  <button id="aboutMenuBtn" class="px-3 py-3 rounded-2xl text-sm font-semibold soft-input text-left">About</button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
-            <label class="md:col-span-2 flex items-center gap-2 rounded-2xl px-3 py-3 soft-input shadow-soft">
+          <div class="mt-3 grid grid-cols-1 gap-3">
+            <label class="flex items-center gap-2 rounded-2xl px-3 py-3 soft-input shadow-soft">
               <span class="text-lg">⌕</span>
               <input id="searchInput" type="search" class="w-full bg-transparent outline-none text-sm" placeholder="Search products, customers, bills, modules..." />
-            </label>
-
-            <label class="flex items-center gap-3 rounded-2xl px-3 py-3 soft-input shadow-soft">
-              <span class="text-sm font-semibold whitespace-nowrap" id="wallpaperLabel">Wallpaper</span>
-              <select id="wallpaperSelect" class="w-full bg-transparent outline-none text-sm">
-                <option value="none">Default</option>
-                <option value="floral">Floral</option>
-                <option value="royal">Royal</option>
-                <option value="plain">Plain</option>
-              </select>
             </label>
           </div>
         </div>
@@ -300,6 +331,14 @@
     </nav>
   </div>
 
+  <div id="toastHost" class="toast-host" aria-live="polite" aria-atomic="true"></div>
+  <div id="loadingOverlay" class="loading-overlay fixed inset-0 z-[90] grid place-items-center bg-slate-950/45 backdrop-blur-sm">
+    <div class="glass-card rounded-3xl shadow-soft px-6 py-5 text-center">
+      <div class="mx-auto h-10 w-10 rounded-full border-4 border-violet-300 border-t-violet-600 animate-spin"></div>
+      <div id="loadingOverlayText" class="mt-3 text-sm font-bold">Loading...</div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const STORAGE_KEYS = {
@@ -325,6 +364,49 @@
           { id: 1, title: 'Phase 1 started', note: 'App shell and storage initialized', time: new Date().toLocaleString() },
         ],
       };
+
+      const SafeStorage = {
+        get(key, fallback = null) {
+          try {
+            const value = localStorage.getItem(key);
+            return value === null ? fallback : value;
+          } catch (err) {
+            console.warn('LocalStorage read failed:', key, err);
+            return fallback;
+          }
+        },
+        set(key, value) {
+          try {
+            localStorage.setItem(key, value);
+            return true;
+          } catch (err) {
+            console.warn('LocalStorage write failed:', key, err);
+            return false;
+          }
+        },
+        getJSON(key, fallback) {
+          try {
+            const raw = this.get(key, null);
+            return raw ? JSON.parse(raw) : structuredCloneSafe(fallback);
+          } catch (err) {
+            console.warn('LocalStorage JSON read failed:', key, err);
+            return structuredCloneSafe(fallback);
+          }
+        },
+        setJSON(key, value) {
+          return this.set(key, JSON.stringify(value));
+        }
+      };
+
+      window.addEventListener('error', (event) => {
+        console.error('Global error:', event.error || event.message);
+        if (window.SSCPhase1?.Toast) window.SSCPhase1.Toast.show('Something went wrong. Please try again.', 'error');
+      });
+
+      window.addEventListener('unhandledrejection', (event) => {
+        console.error('Unhandled promise rejection:', event.reason);
+        if (window.SSCPhase1?.Toast) window.SSCPhase1.Toast.show('A background task failed safely.', 'error');
+      });
 
       const I18N = {
         en: {
@@ -416,6 +498,13 @@
         langBtn: document.getElementById('langBtn'),
         themeBtn: document.getElementById('themeBtn'),
         wallpaperSelect: document.getElementById('wallpaperSelect'),
+        profileMenuBtn: document.getElementById('profileMenuBtn'),
+        profileMenuPanel: document.getElementById('profileMenuPanel'),
+        settingsMenuBtn: document.getElementById('settingsMenuBtn'),
+        aboutMenuBtn: document.getElementById('aboutMenuBtn'),
+        toastHost: document.getElementById('toastHost'),
+        loadingOverlay: document.getElementById('loadingOverlay'),
+        loadingOverlayText: document.getElementById('loadingOverlayText'),
         searchInput: document.getElementById('searchInput'),
         searchResults: document.getElementById('searchResults'),
         emptySearchState: document.getElementById('emptySearchState'),
@@ -447,19 +536,12 @@
       };
 
       function loadJSON(key, fallback) {
-        try {
-          const raw = localStorage.getItem(key);
-          if (!raw) return structuredCloneSafe(fallback);
-          const parsed = JSON.parse(raw);
-          return mergeDeep(structuredCloneSafe(fallback), parsed);
-        } catch (err) {
-          console.warn('Failed to load JSON for', key, err);
-          return structuredCloneSafe(fallback);
-        }
+        const result = SafeStorage.getJSON(key, fallback);
+        return mergeDeep(structuredCloneSafe(fallback), result);
       }
 
       function saveJSON(key, value) {
-        localStorage.setItem(key, JSON.stringify(value));
+        return SafeStorage.setJSON(key, value);
       }
 
       function structuredCloneSafe(obj) {
@@ -480,6 +562,62 @@
         }
         return output;
       }
+
+
+      function createUUID() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
+          const rand = Math.random() * 16 | 0;
+          const value = char === 'x' ? rand : (rand & 0x3 | 0x8);
+          return value.toString(16);
+        });
+      }
+
+      const ValidationEngine = {
+        required(value) { return value !== undefined && value !== null && String(value).trim() !== ''; },
+        phone(value) { return !value || /^[0-9]{10}$/.test(String(value).trim()); },
+        validate(data, rules) {
+          const errors = {};
+          Object.keys(rules || {}).forEach((field) => {
+            const value = data ? data[field] : undefined;
+            (rules[field] || []).forEach((rule) => {
+              if (rule === 'required' && !this.required(value)) errors[field] = 'Required';
+              if (rule === 'phone' && !this.phone(value)) errors[field] = 'Invalid phone number';
+            });
+          });
+          return { valid: Object.keys(errors).length === 0, errors };
+        }
+      };
+
+      const Toast = {
+        show(message, type = 'info', timeout = 2600) {
+          if (!els.toastHost) return;
+          const item = document.createElement('div');
+          const tone = type === 'error' ? 'border-red-400/40' : type === 'success' ? 'border-emerald-400/40' : 'border-violet-400/40';
+          item.className = `toast-item glass-card rounded-2xl shadow-soft border ${tone} px-4 py-3 text-sm font-semibold`;
+          item.textContent = message;
+          els.toastHost.appendChild(item);
+          window.setTimeout(() => {
+            item.style.opacity = '0';
+            item.style.transform = 'translateX(12px)';
+            window.setTimeout(() => item.remove(), 180);
+          }, timeout);
+        }
+      };
+
+      const LoadingOverlay = {
+        show(message = 'Loading...') {
+          if (!els.loadingOverlay) return;
+          els.loadingOverlayText.textContent = message;
+          els.loadingOverlay.classList.add('open');
+        },
+        hide() {
+          if (!els.loadingOverlay) return;
+          els.loadingOverlay.classList.remove('open');
+        }
+      };
+
+      window.SSCPhase1 = Object.freeze({ SafeStorage, ValidationEngine, createUUID, Toast, LoadingOverlay });
 
       function persist() {
         saveJSON(STORAGE_KEYS.settings, state.settings);
@@ -681,7 +819,7 @@
 
       function addActivity(title, note) {
         state.db.activities.push({
-          id: Date.now(),
+          id: createUUID(),
           title,
           note,
           time: new Date().toLocaleString(),
@@ -693,23 +831,25 @@
       function addDummyProduct() {
         const next = state.db.products.length + 1;
         state.db.products.push({
-          id: Date.now(),
+          id: createUUID(),
           name: `Sample Product ${next}`,
           category: 'Collection',
           barcode: `SSC-${String(next).padStart(4, '0')}`,
         });
         addActivity('Sample product added', `Sample Product ${next}`);
+        Toast.show(`Sample Product ${next} added`, 'success');
         renderAll();
       }
 
       function addDummyCustomer() {
         const next = state.db.customers.length + 1;
         state.db.customers.push({
-          id: Date.now(),
+          id: createUUID(),
           name: `Sample Customer ${next}`,
           phone: '9999999999',
         });
         addActivity('Sample customer added', `Sample Customer ${next}`);
+        Toast.show(`Sample Customer ${next} added`, 'success');
         renderAll();
       }
 
@@ -717,6 +857,7 @@
         state.searchQuery = '';
         els.searchInput.value = '';
         renderResults();
+        Toast.show('Search cleared', 'info');
       }
 
       function escapeHTML(str) {
@@ -727,6 +868,21 @@
           .replaceAll('"', '&quot;')
           .replaceAll("'", '&#39;');
       }
+
+      els.profileMenuBtn.addEventListener('click', () => {
+        const isOpen = els.profileMenuPanel.classList.toggle('open');
+        els.profileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      document.addEventListener('click', (event) => {
+        if (!els.profileMenuPanel.contains(event.target) && !els.profileMenuBtn.contains(event.target)) {
+          els.profileMenuPanel.classList.remove('open');
+          els.profileMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      els.settingsMenuBtn.addEventListener('click', () => Toast.show('Settings are ready for the next phase.', 'info'));
+      els.aboutMenuBtn.addEventListener('click', () => Toast.show('Shree Shyam Collection — Phase 1', 'info'));
 
       els.langBtn.addEventListener('click', () => {
         state.settings.language = state.settings.language === 'en' ? 'hi' : 'en';
